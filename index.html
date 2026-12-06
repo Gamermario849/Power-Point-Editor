@@ -1,1 +1,2155 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+<title>PowerPoint Studio</title>
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='white'/%3E%3Ctext x='32' y='48' font-family='Arial' font-size='48' font-weight='bold' text-anchor='middle' fill='%23c43e1c'%3EP%3C/text%3E%3C/svg%3E">
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #e8e9ed;
+    color: #222;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+header {
+    background: #c43e1c;
+    color: white;
+    height: 50px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 18px;
+    gap: 15px;
+}
+
+.logo {
+    background: white;
+    color: #c43e1c;
+    font-size: 26px;
+    font-weight: bold;
+    padding: 1px 11px;
+    border-radius: 6px;
+}
+
+#filename {
+    background: transparent;
+    color: white;
+    border: none;
+    text-align: center;
+    font-size: 16px;
+    margin: auto;
+    width: 240px;
+}
+
+.tabs {
+    display: flex;
+    background: white;
+    border-bottom: 1px solid #ccc;
+    overflow-x: auto;
+    flex-shrink: 0;
+}
+
+.tabs button {
+    border: none;
+    border-radius: 0;
+    padding: 13px 22px;
+    white-space: nowrap;
+    background: transparent;
+}
+
+.tabs button.active {
+    color: #c43e1c;
+    border-bottom: 3px solid #c43e1c;
+    font-weight: bold;
+}
+
+button, select, input[type="number"] {
+    padding: 8px 12px;
+    border: 1px solid #d0d0d0;
+    background: white;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+button:hover {
+    background: #ffe1d6;
+    border-color: #c43e1c;
+}
+
+input[type="color"] {
+    width: 36px;
+    height: 32px;
+    border: none;
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+.ribbon {
+    display: none;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px;
+    min-height: 95px;
+    background: #fafafa;
+    border-bottom: 1px solid #ccc;
+    flex-shrink: 0;
+}
+
+.ribbon.active {
+    display: flex;
+}
+
+.group {
+    padding: 5px 12px;
+    border-right: 1px solid #ddd;
+}
+
+.group small {
+    display: block;
+    color: #777;
+    text-align: center;
+    margin-top: 8px;
+}
+
+.main {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+#sidebar {
+    width: 210px;
+    flex-shrink: 0;
+    overflow-y: auto;
+    background: #f5f5f5;
+    border-right: 1px solid #ccc;
+    padding: 15px;
+}
+
+.thumbnail {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: white;
+    border: 2px solid #bbb;
+    margin: 10px 0 24px;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.thumbnail.active {
+    border: 3px solid #c43e1c;
+}
+
+.thumbnail-content {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.mini-slide {
+    width: 960px;
+    height: 540px;
+    position: relative;
+    transform-origin: top left;
+}
+
+.slide-number {
+    position: absolute;
+    bottom: -20px;
+    left: 0;
+    font-size: 12px;
+}
+
+.workspace {
+    flex: 1;
+    overflow: auto;
+    display: flex;
+    padding: 35px;
+    background: #dedfe4;
+}
+
+#slide {
+    width: 960px;
+    height: 540px;
+    flex-shrink: 0;
+    position: relative;
+    margin: auto;
+    background: white;
+    box-shadow: 0 5px 25px #0003;
+    overflow: hidden;
+    transform-origin: center;
+}
+
+.element {
+    position: absolute;
+    cursor: move;
+    min-width: 20px;
+    min-height: 20px;
+}
+
+.element.selected {
+    outline: 2px solid #c43e1c;
+}
+
+.content {
+    width: 100%;
+    height: 100%;
+    outline: none;
+    overflow: hidden;
+    overflow-wrap: break-word;
+}
+
+.content[contenteditable="true"] {
+    cursor: text;
+}
+
+.content img,
+.content video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.resize {
+    display: none;
+    position: absolute;
+    bottom: -5px;
+    right: -5px;
+    width: 12px;
+    height: 12px;
+    background: white;
+    border: 2px solid #c43e1c;
+    cursor: nwse-resize;
+    z-index: 999;
+}
+
+.selected > .resize {
+    display: block;
+}
+
+.shape {
+    width: 100%;
+    height: 100%;
+}
+
+#notes {
+    border: none;
+    border-top: 1px solid #ccc;
+    background: white;
+    padding: 12px 20px;
+    height: 65px;
+    resize: none;
+    font-family: inherit;
+}
+
+footer {
+    background: #c43e1c;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 20px;
+    font-size: 13px;
+}
+
+#presentation {
+    position: fixed;
+    inset: 0;
+    background: black;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    overflow: hidden;
+}
+
+#presentationSlide {
+    position: relative;
+    width: 960px;
+    height: 540px;
+    flex-shrink: 0;
+    background: white;
+    overflow: hidden;
+}
+
+.presentation-controls {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    display: flex;
+    gap: 6px;
+    z-index: 10001;
+}
+
+.presentation-controls button {
+    background: #222b;
+    color: white;
+    border: 1px solid #777;
+}
+
+.design {
+    width: 110px;
+    height: 62px;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.dark .workspace {
+    background: #252525;
+}
+
+.dark #sidebar,
+.dark .ribbon,
+.dark .tabs,
+.dark #notes {
+    background: #333;
+    color: white;
+}
+
+.dark .tabs button {
+    color: white;
+}
+
+.dark .ribbon small {
+    color: #ccc;
+}
+
+@keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fly {
+    from {
+        opacity: 0;
+        translate: -180px 0;
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@keyframes zoomIn {
+    from {
+        opacity: 0;
+        scale: 0.2;
+    }
+    to {
+        opacity: 1;
+        scale: 1;
+    }
+}
+
+@keyframes bounce {
+    0% { translate: 0 -200px; opacity: 0; }
+    60% { translate: 0 15px; opacity: 1; }
+    80% { translate: 0 -10px; }
+    100% { translate: 0 0; }
+}
+
+#printArea {
+    display: none;
+}
+
+@media print {
+
+    @page {
+        size: A4 landscape;
+        margin: 10mm;
+    }
+
+    body {
+        display: block;
+        overflow: visible;
+        height: auto;
+    }
+
+    body > * {
+        display: none !important;
+    }
+
+    #printArea {
+        display: block !important;
+    }
+
+    .print-slide {
+        width: 960px;
+        height: 540px;
+        position: relative;
+        overflow: hidden;
+        break-after: page;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .print-slide:last-child {
+        break-after: auto;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">P</div>
+
+    <strong>PowerPoint Studio</strong>
+
+    <input id="filename" value="Präsentation 1">
+
+    <span id="saveStatus">Bereit</span>
+
+    <button onclick="startPresentation(0)">▶ Präsentieren</button>
+
+</header>
+
+<div class="tabs">
+
+    <button onclick="tab('file',this)">Datei</button>
+    <button class="active" onclick="tab('home',this)">Start</button>
+    <button onclick="tab('insert',this)">Einfügen</button>
+    <button onclick="tab('design',this)">Entwurf</button>
+    <button onclick="tab('transitions',this)">Übergänge</button>
+    <button onclick="tab('animations',this)">Animationen</button>
+    <button onclick="tab('show',this)">Bildschirmpräsentation</button>
+    <button onclick="tab('view',this)">Ansicht</button>
+
+</div>
+
+<!-- DATEI -->
+
+<div class="ribbon" id="file">
+
+    <button onclick="newPresentation()">📄 Neu</button>
+
+    <button onclick="document.getElementById('openFile').click()">
+        📂 Öffnen
+    </button>
+
+    <button onclick="downloadPresentation()">💾 Speichern</button>
+
+    <button onclick="printPresentation()">🖨 Drucken / PDF</button>
+
+    <input type="file" id="openFile" accept=".json" hidden
+           onchange="openPresentation(event)">
+
+</div>
+
+<!-- START -->
+
+<div class="ribbon active" id="home">
+
+    <div class="group">
+
+        <button onclick="addSlide()">＋ Neue Folie</button>
+
+        <button onclick="duplicateSlide()">Duplizieren</button>
+
+        <button onclick="deleteSlide()">🗑 Löschen</button>
+
+        <br>
+
+        <button onclick="moveSlide(-1)">↑</button>
+        <button onclick="moveSlide(1)">↓</button>
+
+        <select onchange="addSlide(this.value);this.value=''">
+
+            <option value="">Folienlayout</option>
+            <option value="title">Titelfolie</option>
+            <option value="text">Titel und Text</option>
+            <option value="two">Zwei Spalten</option>
+            <option value="blank">Leer</option>
+
+        </select>
+
+        <small>Folien</small>
+
+    </div>
+
+    <div class="group">
+
+        <select onchange="formatText('fontFamily',this.value)">
+
+            <option>Arial</option>
+            <option>Calibri</option>
+            <option>Aptos</option>
+            <option>Verdana</option>
+            <option>Georgia</option>
+            <option>Times New Roman</option>
+            <option>Comic Sans MS</option>
+            <option>Impact</option>
+            <option>Courier New</option>
+
+        </select>
+
+        <select onchange="formatText('fontSize',this.value+'px')">
+
+            <option>12</option>
+            <option>16</option>
+            <option>20</option>
+            <option>24</option>
+            <option>28</option>
+            <option selected>32</option>
+            <option>40</option>
+            <option>48</option>
+            <option>60</option>
+            <option>72</option>
+            <option>96</option>
+
+        </select>
+
+        <br>
+
+        <button onclick="toggleFormat('fontWeight','bold','normal')">
+            <b>F</b>
+        </button>
+
+        <button onclick="toggleFormat('fontStyle','italic','normal')">
+            <i>K</i>
+        </button>
+
+        <button onclick="toggleFormat('textDecoration','underline','none')">
+            <u>U</u>
+        </button>
+
+        <input type="color" title="Schriftfarbe"
+               onchange="formatText('color',this.value)">
+
+        <small>Schriftart</small>
+
+    </div>
+
+    <div class="group">
+
+        <button onclick="formatText('textAlign','left')">Links</button>
+
+        <button onclick="formatText('textAlign','center')">Mitte</button>
+
+        <button onclick="formatText('textAlign','right')">Rechts</button>
+
+        <button onclick="formatText('textAlign','justify')">Blocksatz</button>
+
+        <small>Absatz</small>
+
+    </div>
+
+    <div class="group">
+
+        <button onclick="undo()">↶</button>
+        <button onclick="redo()">↷</button>
+
+        <button onclick="duplicateElement()">Kopieren</button>
+
+        <button onclick="deleteElement()">🗑 Objekt</button>
+
+        <button onclick="layer(1)">Nach vorne</button>
+
+        <button onclick="layer(-1)">Nach hinten</button>
+
+        <small>Bearbeiten</small>
+
+    </div>
+
+</div>
+
+<!-- EINFÜGEN -->
+
+<div class="ribbon" id="insert">
+
+    <button onclick="addText()">T Textfeld</button>
+
+    <button onclick="document.getElementById('imageFile').click()">
+        🖼 Bild
+    </button>
+
+    <button onclick="document.getElementById('videoFile').click()">
+        🎬 Video
+    </button>
+
+    <button onclick="document.getElementById('audioFile').click()">
+        🎵 Audio
+    </button>
+
+    <button onclick="addShape('rectangle')">▰ Rechteck</button>
+
+    <button onclick="addShape('circle')">● Kreis</button>
+
+    <button onclick="addShape('triangle')">▲ Dreieck</button>
+
+    <button onclick="addShape('star')">★ Stern</button>
+
+    <button onclick="addShape('arrow')">➜ Pfeil</button>
+
+    <button onclick="addShape('heart')">♥ Herz</button>
+
+    <button onclick="addTable()">▦ Tabelle</button>
+
+    <button onclick="addLink()">🔗 Link</button>
+
+    Objektfarbe:
+
+    <input type="color" value="#3498db"
+           onchange="objectColor(this.value)">
+
+    <input type="file" id="imageFile" accept="image/*" hidden
+           onchange="insertMedia(event,'image')">
+
+    <input type="file" id="videoFile" accept="video/*" hidden
+           onchange="insertMedia(event,'video')">
+
+    <input type="file" id="audioFile" accept="audio/*" hidden
+           onchange="insertMedia(event,'audio')">
+
+</div>
+
+<!-- ENTWURF -->
+
+<div class="ribbon" id="design">
+
+    Hintergrund:
+
+    <input type="color" value="#ffffff"
+           onchange="setBackground(this.value)">
+
+    <button class="design"
+            style="background:white;color:#222"
+            onclick="setBackground('#ffffff')">
+        Standard
+    </button>
+
+    <button class="design"
+            style="background:#14213d;color:white"
+            onclick="setBackground('#14213d')">
+        Business
+    </button>
+
+    <button class="design"
+            style="background:linear-gradient(135deg,#0072ff,#00c6ff);color:white"
+            onclick="setBackground('linear-gradient(135deg,#0072ff,#00c6ff)')">
+        Modern
+    </button>
+
+    <button class="design"
+            style="background:linear-gradient(135deg,#ff416c,#ff4b2b);color:white"
+            onclick="setBackground('linear-gradient(135deg,#ff416c,#ff4b2b)')">
+        Sunset
+    </button>
+
+    <button class="design"
+            style="background:linear-gradient(135deg,#09001a,#7100c9);color:white"
+            onclick="setBackground('linear-gradient(135deg,#09001a,#7100c9)')">
+        Gaming
+    </button>
+
+    <button class="design"
+            style="background:linear-gradient(135deg,#134e5e,#71b280);color:white"
+            onclick="setBackground('linear-gradient(135deg,#134e5e,#71b280)')">
+        Nature
+    </button>
+
+    <button onclick="applyBackgroundToAll()">
+        Für alle übernehmen
+    </button>
+
+</div>
+
+<!-- ÜBERGÄNGE -->
+
+<div class="ribbon" id="transitions">
+
+    <button onclick="setTransition('none')">Keine</button>
+
+    <button onclick="setTransition('fade')">Verblassen</button>
+
+    <button onclick="setTransition('fly')">Schieben</button>
+
+    <button onclick="setTransition('zoomIn')">Zoom</button>
+
+    <button onclick="setTransition('bounce')">Springen</button>
+
+    Dauer:
+
+    <input type="number" id="duration" value="1"
+           min="0.1" max="10" step="0.1"
+           onchange="setDuration(this.value)">
+
+    Sekunden
+
+    <button onclick="previewTransition()">▶ Vorschau</button>
+
+</div>
+
+<!-- ANIMATIONEN -->
+
+<div class="ribbon" id="animations">
+
+    <button onclick="setAnimation('none')">Keine</button>
+
+    <button onclick="setAnimation('fade')">Erscheinen</button>
+
+    <button onclick="setAnimation('fly')">Einfliegen</button>
+
+    <button onclick="setAnimation('zoomIn')">Vergrössern</button>
+
+    <button onclick="setAnimation('bounce')">Springen</button>
+
+    <button onclick="previewAnimation()">▶ Vorschau</button>
+
+</div>
+
+<!-- BILDSCHIRMPRÄSENTATION -->
+
+<div class="ribbon" id="show">
+
+    <button onclick="startPresentation(0)">▶ Von Beginn an</button>
+
+    <button onclick="startPresentation(current)">▶ Ab aktueller Folie</button>
+
+    <button onclick="startPresentation(0,true)">⏱ Automatisch</button>
+
+    Sekunden pro Folie:
+
+    <input type="number" id="autoTime" value="5" min="1" max="300">
+
+</div>
+
+<!-- ANSICHT -->
+
+<div class="ribbon" id="view">
+
+    <button onclick="document.body.classList.toggle('dark')">
+        🌙 Dunkelmodus
+    </button>
+
+    <button onclick="toggleFullscreen()">⛶ Vollbild</button>
+
+    <button onclick="fitSlide()">An Fenster anpassen</button>
+
+    <button onclick="toggleNotes()">Notizen ein / aus</button>
+
+    <button onclick="toggleSidebar()">Folienübersicht ein / aus</button>
+
+</div>
+
+<!-- ARBEITSBEREICH -->
+
+<div class="main">
+
+    <aside id="sidebar"></aside>
+
+    <div class="workspace" id="workspace">
+
+        <div id="slide"></div>
+
+    </div>
+
+</div>
+
+<textarea id="notes" placeholder="Hier kannst du Notizen zur Folie eingeben ..."></textarea>
+
+<footer>
+
+    <span id="slideCounter">Folie 1 von 1</span>
+
+    <span>PowerPoint Studio</span>
+
+    <div>
+
+        Zoom
+
+        <input type="range" min="20" max="150" value="80"
+               id="zoom" oninput="setZoom(this.value)">
+
+        <span id="zoomValue">80%</span>
+
+    </div>
+
+</footer>
+
+<!-- PRÄSENTATION -->
+
+<div id="presentation">
+
+    <div id="presentationSlide"></div>
+
+    <div class="presentation-controls">
+
+        <button onclick="previousPresentation()">◀</button>
+
+        <button onclick="nextPresentation()">▶</button>
+
+        <button onclick="endPresentation()">✕ Beenden</button>
+
+    </div>
+
+</div>
+
+<div id="printArea"></div>
+
+<script>
+
+const slide = document.getElementById("slide");
+const sidebar = document.getElementById("sidebar");
+const notes = document.getElementById("notes");
+const filename = document.getElementById("filename");
+
+let slides = [];
+let current = 0;
+let selected = null;
+let zoom = 0.8;
+let presentationIndex = 0;
+let presenting = false;
+let timer = null;
+
+let history = [];
+let future = [];
+
+// Neue Folie vorbereiten
+
+function emptySlide() {
+
+    return {
+        html: "",
+        background: "#ffffff",
+        transition: "none",
+        duration: 1,
+        notes: ""
+    };
+
+}
+
+slides.push(emptySlide());
+
+// Menüband
+
+function tab(id, button) {
+
+    document.querySelectorAll(".ribbon").forEach(el => {
+        el.classList.remove("active");
+    });
+
+    document.querySelectorAll(".tabs button").forEach(el => {
+        el.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+
+    button.classList.add("active");
+
+    fitSlide();
+
+}
+
+// Auswahl
+
+function selectElement(el) {
+
+    deselect();
+
+    selected = el;
+
+    if (el) el.classList.add("selected");
+
+}
+
+function deselect() {
+
+    slide.querySelectorAll(".selected").forEach(el => {
+        el.classList.remove("selected");
+    });
+
+    selected = null;
+
+}
+
+slide.addEventListener("pointerdown", event => {
+
+    if (event.target === slide) deselect();
+
+});
+
+// Elemente erzeugen
+
+function createElement(html, x=100, y=100, w=300, h=100) {
+
+    const el = document.createElement("div");
+
+    el.className = "element";
+
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    el.style.width = w + "px";
+    el.style.height = h + "px";
+
+    el.innerHTML = `
+        <div class="content">${html}</div>
+        <div class="resize"></div>
+    `;
+
+    slide.appendChild(el);
+
+    bindElement(el);
+
+    selectElement(el);
+
+    save();
+
+    return el;
+
+}
+
+// Maussteuerung
+
+function bindElement(el) {
+
+    const content = el.querySelector(".content");
+    const resize = el.querySelector(".resize");
+
+    if (!content || !resize) return;
+
+    el.addEventListener("pointerdown", event => {
+
+        selectElement(el);
+
+        if (event.target === resize) return;
+
+        if (content.isContentEditable) return;
+
+        if (event.target.closest("video,audio,a")) return;
+
+        event.preventDefault();
+
+        const startX = event.clientX;
+        const startY = event.clientY;
+
+        const left = el.offsetLeft;
+        const top = el.offsetTop;
+
+        function move(e) {
+
+            el.style.left =
+                left + (e.clientX-startX)/zoom + "px";
+
+            el.style.top =
+                top + (e.clientY-startY)/zoom + "px";
+
+        }
+
+        function stop() {
+
+            document.removeEventListener("pointermove",move);
+            document.removeEventListener("pointerup",stop);
+
+            save();
+
+        }
+
+        document.addEventListener("pointermove",move);
+        document.addEventListener("pointerup",stop);
+
+    });
+
+    resize.addEventListener("pointerdown",event => {
+
+        event.stopPropagation();
+        event.preventDefault();
+
+        const startX = event.clientX;
+        const startY = event.clientY;
+
+        const width = el.offsetWidth;
+        const height = el.offsetHeight;
+
+        function move(e) {
+
+            el.style.width = Math.max(
+                20,width+(e.clientX-startX)/zoom
+            )+"px";
+
+            el.style.height = Math.max(
+                20,height+(e.clientY-startY)/zoom
+            )+"px";
+
+        }
+
+        function stop() {
+
+            document.removeEventListener("pointermove",move);
+            document.removeEventListener("pointerup",stop);
+
+            save();
+
+        }
+
+        document.addEventListener("pointermove",move);
+        document.addEventListener("pointerup",stop);
+
+    });
+
+    content.addEventListener("dblclick",event => {
+
+        if (content.querySelector("img,video,audio,.shape")) return;
+
+        event.stopPropagation();
+
+        content.contentEditable = "true";
+
+        content.focus();
+
+    });
+
+    content.addEventListener("blur",() => {
+
+        content.contentEditable = "false";
+
+        save();
+
+    });
+
+}
+
+// Textfelder
+
+function addText(text="Hier Text eingeben",x=100,y=100,w=400,h=100,size=32) {
+
+    const el = createElement("",x,y,w,h);
+
+    const content = el.querySelector(".content");
+
+    content.textContent = text;
+    content.style.fontSize = size+"px";
+    content.style.fontFamily = "Arial";
+
+    save();
+
+    return el;
+
+}
+
+function formatText(property,value) {
+
+    if (!selected) return;
+
+    selected.querySelector(".content").style[property] = value;
+
+    save();
+
+}
+
+function toggleFormat(property,on,off) {
+
+    if (!selected) return;
+
+    const content = selected.querySelector(".content");
+
+    content.style[property] =
+        content.style[property] === on ? off : on;
+
+    save();
+
+}
+
+// Formen
+
+function addShape(type) {
+
+    const el = createElement(
+        '<div class="shape"></div>',150,150,180,180
+    );
+
+    const shape = el.querySelector(".shape");
+
+    shape.style.background = "#3498db";
+
+    if (type === "circle") {
+
+        shape.style.borderRadius = "50%";
+
+    }
+
+    if (type === "triangle") {
+
+        shape.style.clipPath =
+            "polygon(50% 0%,0% 100%,100% 100%)";
+
+    }
+
+    if (type === "star") {
+
+        shape.style.clipPath =
+            "polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 95%,50% 72%,21% 95%,32% 57%,2% 35%,39% 35%)";
+
+    }
+
+    if (type === "arrow") {
+
+        shape.style.clipPath =
+            "polygon(0 25%,60% 25%,60% 0,100% 50%,60% 100%,60% 75%,0 75%)";
+
+    }
+
+    if (type === "heart") {
+
+        shape.style.clipPath =
+            "polygon(50% 95%,5% 50%,0 25%,10% 8%,30% 0,50% 20%,70% 0,90% 8%,100% 25%,95% 50%)";
+
+        shape.style.background = "#ff3355";
+
+    }
+
+    save();
+
+}
+
+function objectColor(color) {
+
+    if (!selected) return;
+
+    const shape = selected.querySelector(".shape");
+
+    if (shape) {
+
+        shape.style.background = color;
+
+    } else {
+
+        selected.querySelector(".content").style.background = color;
+
+    }
+
+    save();
+
+}
+
+// Bilder, Videos und Audio
+
+function insertMedia(event,type) {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+
+        const media = document.createElement(
+            type === "image" ? "img" : type
+        );
+
+        media.src = reader.result;
+
+        if (type !== "image") media.controls = true;
+
+        createElement(
+            media.outerHTML,
+            100,100,400,type === "audio" ? 60 : 250
+        );
+
+    };
+
+    reader.readAsDataURL(file);
+
+    event.target.value = "";
+
+}
+
+// Tabellen
+
+function addTable() {
+
+    const rows = Number(prompt("Zeilen:","3"));
+    const cols = Number(prompt("Spalten:","3"));
+
+    if (
+        !Number.isInteger(rows) ||
+        !Number.isInteger(cols) ||
+        rows<1 || rows>30 ||
+        cols<1 || cols>15
+    ) return;
+
+    let html =
+        '<table style="width:100%;height:100%;border-collapse:collapse;">';
+
+    for (let r=0;r<rows;r++) {
+
+        html += "<tr>";
+
+        for (let c=0;c<cols;c++) {
+
+            html += '<td style="border:1px solid #777;padding:8px;">Text</td>';
+
+        }
+
+        html += "</tr>";
+
+    }
+
+    html += "</table>";
+
+    createElement(html,100,100,500,200);
+
+}
+
+// Links
+
+function addLink() {
+
+    const url = prompt("Internetadresse:","https://");
+
+    if (!url || !/^https?:\/\//i.test(url)) return;
+
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.textContent = prompt("Linktext:","Webseite") || url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+
+    createElement(a.outerHTML,100,100,300,60);
+
+}
+
+// Objekte bearbeiten
+
+function deleteElement() {
+
+    if (!selected) return;
+
+    selected.remove();
+
+    selected = null;
+
+    save();
+
+}
+
+function duplicateElement() {
+
+    if (!selected) return;
+
+    const copy = selected.cloneNode(true);
+
+    copy.style.left = selected.offsetLeft+20+"px";
+    copy.style.top = selected.offsetTop+20+"px";
+
+    slide.appendChild(copy);
+
+    bindElement(copy);
+
+    selectElement(copy);
+
+    save();
+
+}
+
+function layer(direction) {
+
+    if (!selected) return;
+
+    if (direction>0) {
+
+        slide.appendChild(selected);
+
+    } else {
+
+        slide.prepend(selected);
+
+    }
+
+    save();
+
+}
+
+// Folien verwalten
+
+function cleanHTML(html) {
+
+    const box = document.createElement("div");
+
+    box.innerHTML = html;
+
+    box.querySelectorAll(".selected").forEach(el => {
+        el.classList.remove("selected");
+    });
+
+    box.querySelectorAll("[contenteditable]").forEach(el => {
+        el.removeAttribute("contenteditable");
+    });
+
+    box.querySelectorAll(".element").forEach(el => {
+        el.style.animation = "";
+    });
+
+    return box.innerHTML;
+
+}
+
+function saveCurrent() {
+
+    if (!slides[current]) return;
+
+    slides[current].html = cleanHTML(slide.innerHTML);
+
+    slides[current].notes = notes.value;
+
+}
+
+function renderSlide() {
+
+    deselect();
+
+    slide.innerHTML = slides[current].html;
+
+    slide.style.background = slides[current].background;
+
+    notes.value = slides[current].notes || "";
+
+    document.getElementById("duration").value =
+        slides[current].duration || 1;
+
+    slide.querySelectorAll(".element").forEach(bindElement);
+
+    renderSidebar();
+
+}
+
+function addSlide(layout="blank") {
+
+    saveCurrent();
+
+    slides.splice(current+1,0,emptySlide());
+
+    current++;
+
+    renderSlide();
+
+    if (layout==="title") {
+
+        addText("Titel der Präsentation",80,150,800,100,56);
+
+        addText("Untertitel",80,280,800,80,30);
+
+    }
+
+    if (layout==="text") {
+
+        addText("Überschrift",50,30,860,80,48);
+
+        addText("Dein Text ...",50,140,860,350,30);
+
+    }
+
+    if (layout==="two") {
+
+        addText("Überschrift",50,30,860,80,48);
+
+        addText("Linke Spalte",50,140,400,350,28);
+
+        addText("Rechte Spalte",510,140,400,350,28);
+
+    }
+
+    deselect();
+
+    save();
+
+}
+
+function switchSlide(index) {
+
+    saveCurrent();
+
+    current = index;
+
+    renderSlide();
+
+    save();
+
+}
+
+function duplicateSlide() {
+
+    saveCurrent();
+
+    slides.splice(
+        current+1,0,
+        JSON.parse(JSON.stringify(slides[current]))
+    );
+
+    current++;
+
+    renderSlide();
+
+    save();
+
+}
+
+function deleteSlide() {
+
+    if (!confirm("Diese Folie löschen?")) return;
+
+    slides.splice(current,1);
+
+    if (!slides.length) slides.push(emptySlide());
+
+    current = Math.min(current,slides.length-1);
+
+    renderSlide();
+
+    save();
+
+}
+
+function moveSlide(direction) {
+
+    saveCurrent();
+
+    const target = current+direction;
+
+    if (target<0 || target>=slides.length) return;
+
+    [slides[current],slides[target]] =
+        [slides[target],slides[current]];
+
+    current = target;
+
+    renderSlide();
+
+    save();
+
+}
+
+function renderSidebar() {
+
+    sidebar.innerHTML = "";
+
+    slides.forEach((item,index) => {
+
+        const thumb = document.createElement("div");
+
+        thumb.className =
+            "thumbnail"+(index===current?" active":"");
+
+        const preview = document.createElement("div");
+
+        preview.className = "thumbnail-content";
+
+        const mini = document.createElement("div");
+
+        mini.className = "mini-slide";
+
+        mini.style.background = item.background;
+
+        mini.innerHTML = item.html;
+
+        mini.querySelectorAll("video,audio").forEach(el => {
+
+            el.removeAttribute("autoplay");
+
+        });
+
+        preview.appendChild(mini);
+
+        thumb.appendChild(preview);
+
+        const number = document.createElement("span");
+
+        number.className = "slide-number";
+
+        number.textContent = index+1;
+
+        thumb.appendChild(number);
+
+        thumb.onclick = () => switchSlide(index);
+
+        sidebar.appendChild(thumb);
+
+        mini.style.transform =
+            "scale("+preview.clientWidth/960+")";
+
+    });
+
+    document.getElementById("slideCounter").textContent =
+        "Folie "+(current+1)+" von "+slides.length;
+
+}
+
+// Hintergründe
+
+function setBackground(background) {
+
+    slides[current].background = background;
+
+    slide.style.background = background;
+
+    save();
+
+}
+
+function applyBackgroundToAll() {
+
+    const background = slides[current].background;
+
+    slides.forEach(item => item.background = background);
+
+    save();
+
+}
+
+// Übergänge
+
+function setTransition(type) {
+
+    slides[current].transition = type;
+
+    save();
+
+    previewTransition();
+
+}
+
+function setDuration(value) {
+
+    slides[current].duration =
+        Math.min(10,Math.max(0.1,Number(value)||1));
+
+    save();
+
+}
+
+function previewTransition() {
+
+    const item = slides[current];
+
+    slide.style.animation = "none";
+
+    void slide.offsetWidth;
+
+    if (item.transition !== "none") {
+
+        slide.style.animation =
+            item.transition+" "+item.duration+"s ease";
+
+    }
+
+}
+
+// Animationen
+
+function setAnimation(type) {
+
+    if (!selected) {
+
+        alert("Wähle zuerst ein Objekt aus.");
+
+        return;
+
+    }
+
+    selected.dataset.animation = type;
+
+    save();
+
+    previewAnimation();
+
+}
+
+function previewAnimation() {
+
+    if (!selected) return;
+
+    selected.style.animation = "none";
+
+    void selected.offsetWidth;
+
+    const type = selected.dataset.animation;
+
+    if (type && type !== "none") {
+
+        selected.style.animation = type+" 1s ease";
+
+    }
+
+}
+
+// Zoom
+
+function setZoom(value) {
+
+    zoom = Number(value)/100;
+
+    slide.style.zoom = zoom;
+
+    document.getElementById("zoom").value = value;
+
+    document.getElementById("zoomValue").textContent =
+        Math.round(value)+"%";
+
+}
+
+function fitSlide() {
+
+    const workspace = document.getElementById("workspace");
+
+    const scale = Math.min(
+        (workspace.clientWidth-70)/960,
+        (workspace.clientHeight-70)/540
+    );
+
+    setZoom(Math.max(20,Math.min(150,Math.floor(scale*100))));
+
+}
+
+// Präsentation
+
+function startPresentation(index,automatic=false) {
+
+    saveCurrent();
+
+    presentationIndex = index;
+
+    presenting = true;
+
+    document.getElementById("presentation").style.display = "flex";
+
+    document.getElementById("presentation")
+        .requestFullscreen?.().catch(()=>{});
+
+    renderPresentation();
+
+    clearInterval(timer);
+
+    if (automatic) {
+
+        timer = setInterval(
+            nextPresentation,
+            Math.max(1,Number(document.getElementById("autoTime").value))*1000
+        );
+
+    }
+
+}
+
+function renderPresentation() {
+
+    const target = document.getElementById("presentationSlide");
+
+    const item = slides[presentationIndex];
+
+    target.innerHTML = item.html;
+
+    target.style.background = item.background;
+
+    target.querySelectorAll(".resize").forEach(el => el.remove());
+
+    target.querySelectorAll(".element").forEach(el => {
+
+        const type = el.dataset.animation;
+
+        if (type && type !== "none") {
+
+            el.style.animation = type+" 1s ease";
+
+        }
+
+    });
+
+    const scale = Math.min(
+        window.innerWidth/960,
+        window.innerHeight/540
+    );
+
+    target.style.transform = "scale("+scale+")";
+
+    target.style.animation = "none";
+
+    void target.offsetWidth;
+
+    if (item.transition !== "none") {
+
+        target.style.animation =
+            item.transition+" "+item.duration+"s ease";
+
+    }
+
+}
+
+function nextPresentation() {
+
+    if (presentationIndex<slides.length-1) {
+
+        presentationIndex++;
+
+        renderPresentation();
+
+    } else {
+
+        endPresentation();
+
+    }
+
+}
+
+function previousPresentation() {
+
+    if (presentationIndex>0) {
+
+        presentationIndex--;
+
+        renderPresentation();
+
+    }
+
+}
+
+function endPresentation() {
+
+    presenting = false;
+
+    clearInterval(timer);
+
+    document.getElementById("presentation").style.display = "none";
+
+    document.getElementById("presentationSlide").innerHTML = "";
+
+    if (document.fullscreenElement) {
+
+        document.exitFullscreen().catch(()=>{});
+
+    }
+
+}
+
+document.addEventListener("fullscreenchange",() => {
+
+    if (presenting && !document.fullscreenElement) {
+
+        endPresentation();
+
+    }
+
+});
+
+// Speichern
+
+function snapshot() {
+
+    return JSON.stringify({
+        name: filename.value,
+        slides: slides,
+        current: current
+    });
+
+}
+
+function save(record=true) {
+
+    saveCurrent();
+
+    const data = snapshot();
+
+    if (record && history[history.length-1]!==data) {
+
+        history.push(data);
+
+        if (history.length>30) history.shift();
+
+        future = [];
+
+    }
+
+    try {
+
+        localStorage.setItem("powerPointStudio",data);
+
+        document.getElementById("saveStatus").textContent =
+            "✓ Gespeichert";
+
+    } catch {
+
+        document.getElementById("saveStatus").textContent =
+            "Speicher voll – Datei speichern!";
+
+    }
+
+    renderSidebar();
+
+}
+
+function restore(data) {
+
+    const parsed = JSON.parse(data);
+
+    slides = parsed.slides;
+
+    current = Math.max(
+        0,Math.min(parsed.current||0,slides.length-1)
+    );
+
+    filename.value = parsed.name || "Präsentation";
+
+    renderSlide();
+
+    save(false);
+
+}
+
+function undo() {
+
+    if (history.length<2) return;
+
+    future.push(history.pop());
+
+    restore(history[history.length-1]);
+
+}
+
+function redo() {
+
+    if (!future.length) return;
+
+    const data = future.pop();
+
+    history.push(data);
+
+    restore(data);
+
+}
+
+function downloadPresentation() {
+
+    saveCurrent();
+
+    const blob = new Blob(
+        [snapshot()],
+        {type:"application/json"}
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    a.href = url;
+
+    a.download = (filename.value||"Präsentation")+".json";
+
+    a.click();
+
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+}
+
+function openPresentation(event) {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+
+        try {
+
+            const data = JSON.parse(reader.result);
+
+            if (!Array.isArray(data.slides) || !data.slides.length) {
+
+                throw new Error("Ungültige Datei");
+
+            }
+
+            // Nur eigene, vertrauenswürdige Projektdateien öffnen.
+
+            if (!confirm("Vertraust du dieser Präsentationsdatei?")) return;
+
+            data.slides.forEach(item => {
+
+                const box = document.createElement("div");
+
+                box.innerHTML = item.html || "";
+
+                box.querySelectorAll(
+                    "script,iframe,object,embed,form,svg,link,style"
+                ).forEach(el=>el.remove());
+
+                box.querySelectorAll("*").forEach(el=>{
+
+                    [...el.attributes].forEach(attr=>{
+
+                        if (
+                            attr.name.startsWith("on") ||
+                            /javascript:/i.test(attr.value) ||
+                            attr.name==="srcdoc"
+                        ) el.removeAttribute(attr.name);
+
+                    });
+
+                });
+
+                item.html = box.innerHTML;
+
+            });
+
+            history = [];
+            future = [];
+
+            restore(JSON.stringify(data));
+
+            save();
+
+        } catch {
+
+            alert("Diese Präsentation konnte nicht geöffnet werden.");
+
+        }
+
+    };
+
+    reader.readAsText(file);
+
+    event.target.value = "";
+
+}
+
+function newPresentation() {
+
+    if (!confirm("Neue Präsentation erstellen?")) return;
+
+    slides = [emptySlide()];
+
+    current = 0;
+
+    filename.value = "Präsentation 1";
+
+    history = [];
+    future = [];
+
+    renderSlide();
+
+    save();
+
+}
+
+// PDF und Drucken
+
+function printPresentation() {
+
+    saveCurrent();
+
+    const area = document.getElementById("printArea");
+
+    area.innerHTML = "";
+
+    slides.forEach(item => {
+
+        const page = document.createElement("div");
+
+        page.className = "print-slide";
+
+        page.style.background = item.background;
+
+        page.innerHTML = item.html;
+
+        page.querySelectorAll(".resize").forEach(el=>el.remove());
+
+        area.appendChild(page);
+
+    });
+
+    window.print();
+
+}
+
+// Ansichtsoptionen
+
+function toggleFullscreen() {
+
+    if (document.fullscreenElement) {
+
+        document.exitFullscreen();
+
+    } else {
+
+        document.documentElement.requestFullscreen();
+
+    }
+
+}
+
+function toggleNotes() {
+
+    notes.style.display =
+        notes.style.display==="none"?"block":"none";
+
+    fitSlide();
+
+}
+
+function toggleSidebar() {
+
+    sidebar.style.display =
+        sidebar.style.display==="none"?"block":"none";
+
+    fitSlide();
+
+    renderSidebar();
+
+}
+
+// Tastenkombinationen
+
+document.addEventListener("keydown",event => {
+
+    if (presenting) {
+
+        if (["ArrowRight"," ","PageDown"].includes(event.key)) {
+
+            event.preventDefault();
+
+            nextPresentation();
+
+        }
+
+        if (["ArrowLeft","PageUp"].includes(event.key)) {
+
+            event.preventDefault();
+
+            previousPresentation();
+
+        }
+
+        if (event.key==="Escape") endPresentation();
+
+        return;
+
+    }
+
+    if (event.key==="F5") {
+
+        event.preventDefault();
+
+        startPresentation(0);
+
+        return;
+
+    }
+
+    if (event.ctrlKey && event.key.toLowerCase()==="s") {
+
+        event.preventDefault();
+
+        downloadPresentation();
+
+    }
+
+    const editing =
+        event.target.isContentEditable ||
+        ["INPUT","TEXTAREA","SELECT"].includes(event.target.tagName);
+
+    if (editing) return;
+
+    if (event.key==="Delete") deleteElement();
+
+    if (event.ctrlKey && event.key.toLowerCase()==="z") {
+
+        event.preventDefault();
+
+        undo();
+
+    }
+
+    if (event.ctrlKey && event.key.toLowerCase()==="y") {
+
+        event.preventDefault();
+
+        redo();
+
+    }
+
+    if (event.ctrlKey && event.key.toLowerCase()==="d") {
+
+        event.preventDefault();
+
+        if (selected) duplicateElement();
+        else duplicateSlide();
+
+    }
+
+    if (event.ctrlKey && event.key.toLowerCase()==="m") {
+
+        event.preventDefault();
+
+        addSlide();
+
+    }
+
+});
+
+// Automatisch speichern
+
+notes.addEventListener("input",()=>save());
+
+filename.addEventListener("input",()=>save());
+
+window.addEventListener("resize",()=>{
+
+    if (presenting) renderPresentation();
+
+    else fitSlide();
+
+});
+
+// Gespeicherte Präsentation laden
+
+try {
+
+    const stored = localStorage.getItem("powerPointStudio");
+
+    if (stored) restore(stored);
+
+} catch {}
+
+renderSlide();
+
+if (!slides[current].html) {
+
+    addText("Titel der Präsentation",80,150,800,100,56);
+
+    addText("Hier Untertitel eingeben",80,280,800,80,30);
+
+}
+
+deselect();
+
+fitSlide();
+
+save();
+
+</script>
+
+</body>
+</html>
